@@ -12,6 +12,20 @@ function Menu() {
       (category == "All" || e.category == category),
   );
 
+  function addToCart(item) {
+    const found = data.cart.find((c) => c.id === item.id);
+
+    if (found) {
+      data.setCart(
+        data.cart.map((c) =>
+          c.id === item.id ? { ...c, quantity: c.quantity + 1 } : c,
+        ),
+      );
+    } else {
+      data.setCart([...data.cart, { ...item, quantity: 1 }]);
+    }
+  }
+
   return (
     <div className="menu_page">
       <h1>Menu</h1>
@@ -37,9 +51,7 @@ function Menu() {
             <p>
               {item.category} - ${item.price}
             </p>
-            <button onClick={() => data.setCart([...data.cart, item])}>
-              Add to Cart
-            </button>
+            <button onClick={() => addToCart(item)}>Add to Cart</button>
           </div>
         ))}
       </div>
