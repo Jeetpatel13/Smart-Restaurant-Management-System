@@ -7,11 +7,32 @@ function Cart() {
   const [deliveryWay, setDeliveryWay] = useState("Pickup");
 
   let total = 0;
-
+  let totalItems = 0;
   for (let i = 0; i < data.cart.length; i++) {
-    total = total + data.cart[i].price;
-    // total.toFixed(2);
-    total = Number(total.toFixed(2));
+    total = total + data.cart[i].price * data.cart[i].quantity;
+    totalItems = totalItems + data.cart[i].quantity;
+  }
+
+  function increase(id) {
+    data.setCart(
+      data.cart.map((c) =>
+        c.id === id ? { ...c, quantity: c.quantity + 1 } : c,
+      ),
+    );
+  }
+
+  function decrease(id) {
+    const found = data.cart.find((c) => c.id === id);
+
+    if (found.quantity === 1) {
+      data.setCart(data.cart.filter((c) => c.id !== id));
+    } else {
+      data.setCart(
+        data.cart.map((c) =>
+          c.id === id ? { ...c, quantity: c.quantity - 1 } : c,
+        ),
+      );
+    }
   }
 
   function removeItem(index) {
@@ -24,6 +45,7 @@ function Cart() {
       {
         id: Date.now(),
         items: data.cart,
+        total_items: totalItems,
         deliveryType: deliveryWay,
         total: total,
         status: "Preparing",
@@ -41,14 +63,16 @@ function Cart() {
           <div key={index} className="menu-card">
             <img src={item.image} />
             <p>
-              {item.name} - {item.price} - {item.category}
+              {item.category} - {item.name} - {item.price} x {item.quantity}
             </p>
+            <button onClick={() => decrease(item.id)}>-</button>
+            <button onClick={() => increase(item.id)}>+</button>
             <button onClick={() => removeItem(index)}>Remove</button>
           </div>
         ))}
       </div>
 
-      <h3>Total : ${total}</h3>
+      <h3>Total : ${total.toFixed(2)}</h3>
 
       <select
         value={deliveryWay}
