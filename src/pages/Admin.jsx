@@ -87,12 +87,15 @@ function Admin() {
           <h2>Orders</h2>
           {data.order.map((o) => (
             <div key={o.id}>
-              {o.items.map((entry) => (
-                <p key={entry.id}>{entry.name}</p>
+              {o.items.map((item) => (
+                <p key={item.id}>
+                  {item.name} - {item.quantity}
+                </p>
               ))}
 
               <p>
-                ${o.total} - {o.deliveryType} - {o.status}
+                {o.total_items} items - ${o.total.toFixed(2)} - {o.deliveryType}{" "}
+                - {o.status}
               </p>
               <button onClick={() => orderStatus(o.id, "Ready")}>
                 {" "}
