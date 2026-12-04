@@ -1,0 +1,117 @@
+import express from "express";
+import pool from "../config/db.js";
+import { canAccess, requireAdmin, requireAuth } from "../server.js";
+
+const orderRouter = express.Router();
+
+async function itemsAreValid(items) {
+  for (const item of items) {
+    const [rows] = await pool.query(
+      "SELECT available FROM menu_items WHERE id = ?",
+      [item.menu_item_id],
+    );
+    if (
+      !item.quantity ||
+      item.quantity < 1 ||
+      rows.length === 0 ||
+      !rows[0].available
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// CREATE
+orderRouter.post("/", requireAuth, async (req, res) => {
+  try {
+    const { type, total, items } = req.body;
+    const user_id = req.session.user.id;
+
+    if (!type || !total || !items || items.length === 0) {
+      return res
+        .status(400)
+        .json({ message: "type, total and items are required" });
+    }
+
+    if (!(await itemsAreValid(items))) {
+      return res
+        .status(400)
+        .json({ message: "Invalid quantity or menu item not available" });
+    }
+
+    let total_items = 0;
+    for (const item of items) {
+      total_items = total_items + item.quantity;
+    }
+
+    const sql =
+      "INSERT INTO orders (user_id, type, total, total_items) VALUES (?, ?, ?, ?)";
+    const [result] = await pool.execute(sql, [
+      user_id,
+      type,
+      total,
+      total_items,
+    ]);
+
+    const sql1 =
+      "INSERT INTO order_items (order_id, menu_item_id, quantity) VALUES (?, ?, ?)";
+    for (const item of items) {
+      await pool.execute(sql1, [
+        result.insertId,
+        item.menu_item_id,
+        item.quantity,
+      ]);
+    }
+
+    res.json({ id: result.insertId, message: "Order placed" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Database error" });
+  }
+});
+
+// GET all orders
+orderRouter.get("/", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const sql = "SELECT * FROM orders";
+    const [rows] = await pool.execute(sql);
+    res.json(rows);
+  } catch (error) {
+    res.status(500).json({ message: "Database error" });
+  }
+});
+
+// GET one order with its items
+orderRouter.get("/:id", requireAuth, async (req, res) => {
+  try {
+    const sql = "SELECT * FROM orders WHERE id = ?";
+    const [orders] = await pool.execute(sql, [req.params.id]);
+
+    if (!canAccess(req, orders[0].user_id)) {
+      return res
+        .status(403)
+        .json({ message: "You can only view your own orders" });
+    }
+
+    const sql1 =
+      "SELECT oi.id, oi.menu_item_id, m.name, m.price, oi.quantity FROM order_items oi JOIN menu_items m ON oi.menu_item_id = m.id WHERE oi.order_id = ?";
+    const [items] = await pool.execute(sql1, [req.params.id]);
+    res.json({ ...orders[0], items });
+  } catch (error) {
+    res.status(500).json({ message: "Database error" });
+  }
+});
+
+// UPDATE order status
+orderRouter.put("/:id/status", requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const sql = "UPDATE orders SET status = ? WHERE id = ?";
+    await pool.query(sql, [req.body.status, req.params.id]);
+    res.json({ message: "Order status updated" });
+  } catch (error) {
+    res.status(500).json({ message: "Database error" });
+  }
+});
+
+export default orderRouter;
