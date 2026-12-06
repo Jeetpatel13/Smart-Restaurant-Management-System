@@ -85,6 +85,17 @@ eventRouter.get("/:id", requireAuth, async (req, res) => {
   }
 });
 
+// GET my events
+eventRouter.get("/mine", requireAuth, async (req, res) => {
+  try {
+    const sql = "SELECT * FROM events WHERE user_id = ?";
+    const [rows] = await pool.execute(sql, [req.session.user.id]);
+    res.json(rows);
+  } catch (error) {
+    res.status(500).json({ message: "Database error" });
+  }
+});
+
 // UPDATE event status
 eventRouter.put("/:id/status", requireAuth, requireAdmin, async (req, res) => {
   try {
