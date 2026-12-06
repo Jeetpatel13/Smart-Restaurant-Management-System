@@ -73,15 +73,15 @@ CREATE TABLE events (
 
 
 INSERT INTO menu_items (name, category, description, ingredients, price, dietary, image) VALUES
-('Garden Salad', 'Starters', 'Fresh greens with tomato and cucumber.', 'lettuce, tomato, cucumber', 8.99, 'vegetarian', 'src/images/Garden_Salad.jpg'),
-('Chicken Alfredo', 'Main', 'Fettuccine in creamy parmesan sauce.', 'pasta, chicken, cream, parmesan', 18.99, 'none', 'src/images/Chicken_Alfredo.jpeg'),
-('Margherita Pizza', 'Main', 'Tomato, mozzarella and basil.', 'dough, tomato, mozzarella, basil', 15.99, 'vegetarian', 'src/images/Margherita_pizza.jpg'),
-('Chocolate Lava Cake', 'Desserts', 'Warm cake with a molten center.', 'chocolate, flour, eggs', 7.99, 'vegetarian', 'src/images/Chocolate_Lava_Cakes.jpg'),
-('Fresh Lemonade', 'Drinks', 'House-made lemonade.', 'lemon, sugar, water', 3.99, 'vegan', 'src/images/Lemonade.jpg'),
-('Vegetable Pasta', 'Main', 'Penne with seasonal vegetables.', 'penne, zucchini, peppers', 14.99, 'vegetarian', 'src/images/Vegetable_Pasta.jpg'),
-('Garlic Bread', 'Starters', 'Toasted bread with garlic butter.', 'bread, garlic, butter', 5.99, 'vegetarian', 'src/images/Garlic_Bread.jpg'),
-('Tiramisu', 'Desserts', 'Coffee-soaked layers with mascarpone.', 'ladyfingers, mascarpone, coffee, cocoa', 8.49, 'vegetarian', 'src/images/Tiramisu.jpg'),
-('Iced Tea', 'Drinks', 'Chilled black tea with lemon.', 'tea, lemon, sugar', 3.49, 'vegan', 'src/images/Iced_Tea.jpg'),
-('Caesar Salad', 'Starters', 'Romaine with parmesan and croutons.', 'romaine, parmesan, croutons, dressing', 9.49, 'none', 'src/images/Caesar_Salad.jpg'),
-('Grilled Salmon', 'Main', 'Salmon fillet with lemon and herbs.', 'salmon, lemon, herbs', 21.99, 'none', 'src/images/Grilled_Salmon.jpg'),
-('Cheesecake', 'Desserts', 'Creamy cheesecake with a biscuit base.', 'cream cheese, biscuit, sugar', 7.49, 'vegetarian', 'src/images/Cheesecake.jpg');
+('Garden Salad', 'Starters', 'Fresh greens with tomato and cucumber.', 'lettuce, tomato, cucumber', 8.99, 'vegetarian', '/images/Garden_Salad.jpg'),
+('Chicken Alfredo', 'Main', 'Fettuccine in creamy parmesan sauce.', 'pasta, chicken, cream, parmesan', 18.99, 'none', '/images/Chicken_Alfredo.jpeg'),
+('Margherita Pizza', 'Main', 'Tomato, mozzarella and basil.', 'dough, tomato, mozzarella, basil', 15.99, 'vegetarian', '/images/Margherita_pizza.jpg'),
+('Chocolate Lava Cake', 'Desserts', 'Warm cake with a molten center.', 'chocolate, flour, eggs', 7.99, 'vegetarian', '/images/Chocolate_Lava_Cakes.jpg'),
+('Fresh Lemonade', 'Drinks', 'House-made lemonade.', 'lemon, sugar, water', 3.99, 'vegan', '/images/Lemonade.jpg'),
+('Vegetable Pasta', 'Main', 'Penne with seasonal vegetables.', 'penne, zucchini, peppers', 14.99, 'vegetarian', '/images/Vegetable_Pasta.jpg'),
+('Garlic Bread', 'Starters', 'Toasted bread with garlic butter.', 'bread, garlic, butter', 5.99, 'vegetarian', '/images/Garlic_Bread.jpg'),
+('Tiramisu', 'Desserts', 'Coffee-soaked layers with mascarpone.', 'ladyfingers, mascarpone, coffee, cocoa', 8.49, 'vegetarian', '/images/Tiramisu.jpg'),
+('Iced Tea', 'Drinks', 'Chilled black tea with lemon.', 'tea, lemon, sugar', 3.49, 'vegan', '/images/Iced_Tea.jpg'),
+('Caesar Salad', 'Starters', 'Romaine with parmesan and croutons.', 'romaine, parmesan, croutons, dressing', 9.49, 'none', '/images/Caesar_Salad.jpg'),
+('Grilled Salmon', 'Main', 'Salmon fillet with lemon and herbs.', 'salmon, lemon, herbs', 21.99, 'none', '/images/Grilled_Salmon.jpg'),
+('Cheesecake', 'Desserts', 'Creamy cheesecake with a biscuit base.', 'cream cheese, biscuit, sugar', 7.49, 'vegetarian', '/images/Cheesecake.jpg');
