@@ -1,6 +1,12 @@
+import { useContext } from "react";
 import { Link } from "react-router-dom";
+import { AppContext } from "../AppProvider";
 
 function Home() {
+  const data = useContext(AppContext);
+  const pizza = data.menu.find((item) => item.name === "Margherita Pizza");
+  const alfredo = data.menu.find((item) => item.name === "Chicken Alfredo");
+
   return (
     <div>
       <div className="hero">
@@ -17,19 +23,21 @@ function Home() {
       <div className="page">
         <h2>Popular Dishes</h2>
         <div className="dish-row">
-          <div className="dish-card">
-            <img src="src/images/Margherita_pizza.jpg" />
+          {pizza && (
+            <div className="dish-card">
+              <img src={pizza.image} alt={pizza.name} />
+              <h3>{pizza.name}</h3>
+              <p>${pizza.price.toFixed(2)}</p>
+            </div>
+          )}
 
-            <h3>Margherita Pizza</h3>
-            <p>$12.99</p>
-          </div>
-
-          <div className="dish-card">
-            <img src="src/images/Chicken_Alfredo.jpeg" />
-
-            <h3>Chicken Alfredo</h3>
-            <p>$18.99</p>
-          </div>
+          {alfredo && (
+            <div className="dish-card">
+              <img src={alfredo.image} alt={alfredo.name} />
+              <h3>{alfredo.name}</h3>
+              <p>${alfredo.price.toFixed(2)}</p>
+            </div>
+          )}
         </div>
       </div>
 

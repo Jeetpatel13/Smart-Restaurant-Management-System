@@ -1,6 +1,25 @@
-import { Link } from "react-router-dom";
+import { useContext } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import API_URL from "../api";
+import { AppContext } from "../AppProvider";
 
 function Nav() {
+  const data = useContext(AppContext);
+  const navigate = useNavigate();
+
+  async function logout() {
+    try {
+      await fetch(API_URL + "/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch (error) {
+      console.error(error);
+    }
+    data.setUser(null);
+    navigate("/");
+  }
+
   return (
     <nav>
       <h2 className="logo">Smart Restaurant</h2>
@@ -9,7 +28,21 @@ function Nav() {
         <Link to="/Menu">Menu</Link>
         <Link to="/Cart">Cart</Link>
         <Link to="/Reservation">Reservations</Link>
-        <Link to="/Admin">Admin</Link>
+        <Link to="/Events">Events</Link>
+        {data.user && data.user.role === "admin" && (
+          <Link to="/Admin">Admin</Link>
+        )}
+        {data.user ? (
+          <>
+            <span>Hi, {data.user.name}</span>
+            <button onClick={logout}>Logout</button>
+          </>
+        ) : (
+          <>
+            <Link to="/Signin">Sign In</Link>
+            <Link to="/Signup">Sign Up</Link>
+          </>
+        )}
       </div>
     </nav>
   );

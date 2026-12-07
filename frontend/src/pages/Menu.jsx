@@ -29,6 +29,7 @@ function Menu() {
   return (
     <div className="menu_page">
       <h1>Menu</h1>
+      <p className="error_message">{data.menuError}</p>
       <input
         placeholder="Search..."
         value={search}
@@ -45,13 +46,17 @@ function Menu() {
       <div className="menu-grid">
         {filtered.map((item) => (
           <div key={item.id} className="menu-card">
-            <img src={item.image} />
+            <img src={item.image} alt={item.name} />
 
             <h3>{item.name}</h3>
             <p>
-              {item.category} - ${item.price}
+              {item.category} - ${item.price.toFixed(2)}
             </p>
-            <button onClick={() => addToCart(item)}>Add to Cart</button>
+            {item.available ? (
+              <button onClick={() => addToCart(item)}>Add to Cart</button>
+            ) : (
+              <p>Not available</p>
+            )}
           </div>
         ))}
       </div>
