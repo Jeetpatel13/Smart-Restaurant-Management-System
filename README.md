@@ -3,7 +3,7 @@
 A restaurant web app for **SODV2201 – Web Programming** (Bow Valley College).
 
 | Part | Status |
-|---|---|
+| --- | --- |
 | Assignment 1 – React frontend (`frontend/`) | Done |
 | Assignment 2 – Node.js + Express + MySQL backend (`backend/`) | Done |
 | Final project – connect the frontend to the backend | Planned |
@@ -37,7 +37,7 @@ npm install
 npm run dev
 ```
 
-Runs on http://localhost:5173
+Runs on <http://localhost:5173>
 
 ## Backend (Assignment 2)
 
@@ -52,6 +52,7 @@ Node.js, Express, MySQL (`mysql2`), `express-session` with `express-mysql-sessio
 1. Make sure MySQL is running.
 2. Run `backend/schema.sql` in MySQL Workbench. It creates the `restaurant_db` database, the tables and the starting menu.
 3. In the `backend` folder, copy `.env.example` to `.env` and fill in your values:
+
    ```
    DB_HOST=localhost
    DB_PORT=3306
@@ -61,14 +62,16 @@ Node.js, Express, MySQL (`mysql2`), `express-session` with `express-mysql-sessio
    SESSION_SECRET=any_long_random_text
    PORT=3000
    ```
+
 4. Install and start the server:
+
    ```bash
    cd backend
    npm install
    npm run dev
    ```
 
-The API runs on http://localhost:3000. The `sessions` table is created automatically the first time the server starts.
+The API runs on <http://localhost:3000>. The `sessions` table is created automatically the first time the server starts.
 
 ### Admin Account
 
@@ -79,7 +82,7 @@ Every signup creates a **customer**. To create the admin account, sign up with t
 **Authentication**
 
 | Method | Endpoint | Description |
-|---|---|---|
+| --- | --- | --- |
 | POST | `/api/signup` | Create an account |
 | POST | `/api/signin` | Sign in and start a session |
 | GET | `/api/profile` | Get the signed-in user |
@@ -88,7 +91,7 @@ Every signup creates a **customer**. To create the admin account, sign up with t
 **Menu**
 
 | Method | Endpoint | Description |
-|---|---|---|
+| --- | --- | --- |
 | GET | `/api/menu`, `/api/menu/:id` | View menu items |
 | POST | `/api/menu` | Add an item (admin) |
 | PUT | `/api/menu/:id` | Update an item (admin) |
@@ -97,7 +100,7 @@ Every signup creates a **customer**. To create the admin account, sign up with t
 **Orders**
 
 | Method | Endpoint | Description |
-|---|---|---|
+| --- | --- | --- |
 | POST | `/api/order` | Place an order (signed in) |
 | GET | `/api/order` | View all orders (admin) |
 | GET | `/api/order/:id` | View one order with its items (owner or admin) |
@@ -106,7 +109,7 @@ Every signup creates a **customer**. To create the admin account, sign up with t
 **Reservations**
 
 | Method | Endpoint | Description |
-|---|---|---|
+| --- | --- | --- |
 | POST | `/api/reservation` | Make a reservation (signed in) |
 | GET | `/api/reservation` | View all reservations (admin) |
 | GET | `/api/reservation/:id` | View one reservation (owner or admin) |
@@ -116,7 +119,7 @@ Every signup creates a **customer**. To create the admin account, sign up with t
 **Events**
 
 | Method | Endpoint | Description |
-|---|---|---|
+| --- | --- | --- |
 | POST | `/api/event` | Book an event (signed in) |
 | GET | `/api/event` | View all events (admin) |
 | GET | `/api/event/:id` | View one event (owner or admin) |
@@ -125,7 +128,7 @@ Every signup creates a **customer**. To create the admin account, sign up with t
 **Users**
 
 | Method | Endpoint | Description |
-|---|---|---|
+| --- | --- | --- |
 | GET | `/api/user` | View all users (admin) |
 | GET | `/api/user/:id` | View a user (the user or admin) |
 | PUT | `/api/user/:id` | Update a user (the user or admin) |
