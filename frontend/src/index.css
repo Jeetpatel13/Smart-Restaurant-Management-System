@@ -5,7 +5,7 @@ body {
   color: #1c2331;
 }
 .hero {
-  background-image: url("src/images/Hero_image.jpg");
+  background-image: url("/images/Hero_image.jpg");
   background-size: cover;
   background-position: center;
   color: rgb(255, 255, 255);
@@ -144,4 +144,14 @@ button {
 
 .error_message {
   color: red;
+}
+
+nav span {
+  color: white;
+  margin-top: 5px;
+}
+
+textarea {
+  padding: 6px;
+  margin: 4px;
 }
