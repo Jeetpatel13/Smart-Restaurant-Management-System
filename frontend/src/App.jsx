@@ -4,9 +4,13 @@ import ChatBot from "./components/ChatBot";
 import Nav from "./components/Nav";
 import Admin from "./pages/Admin";
 import Cart from "./pages/Cart";
+import Events from "./pages/Events";
 import Home from "./pages/Home";
 import Menu from "./pages/Menu";
 import Reservation from "./pages/Reservation";
+import Signin from "./pages/Signin";
+import Signup from "./pages/Signup";
+import ProtectedRoute from "./ProtectedRoute";
 
 function App() {
   return (
@@ -17,8 +21,32 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/Menu" element={<Menu />} />
           <Route path="/Cart" element={<Cart />} />
-          <Route path="/Reservation" element={<Reservation />} />
-          <Route path="/Admin" element={<Admin />} />
+          <Route path="/Signin" element={<Signin />} />
+          <Route path="/Signup" element={<Signup />} />
+          <Route
+            path="/Reservation"
+            element={
+              <ProtectedRoute>
+                <Reservation />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/Events"
+            element={
+              <ProtectedRoute>
+                <Events />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/Admin"
+            element={
+              <ProtectedRoute adminOnly={true}>
+                <Admin />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
         <ChatBot />
       </BrowserRouter>
