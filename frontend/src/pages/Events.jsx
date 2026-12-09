@@ -69,13 +69,18 @@ function Events() {
       <h1>Book an Event</h1>
 
       <form onSubmit={onSubmit}>
-        <select
+        {/* <select
           value={eventType}
           onChange={(e) => setEventType(e.target.value)}
         >
           <option>Birthday Party</option>
           <option>Corporate Gathering</option>
-        </select>
+        </select> */}
+        <input
+          type="text"
+          value={eventType}
+          onChange={(e) => setEventType(e.target.value)}
+        />
         <br />
         <input
           type="date"
