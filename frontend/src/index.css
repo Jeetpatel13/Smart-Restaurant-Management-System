@@ -155,3 +155,15 @@ textarea {
   padding: 6px;
   margin: 4px;
 }
+
+.admin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.column {
+  flex: 1;
+  min-width: 280px;
+}
