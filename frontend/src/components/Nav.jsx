@@ -27,6 +27,7 @@ function Nav() {
         <Link to="/">Home</Link>
         <Link to="/Menu">Menu</Link>
         <Link to="/Cart">Cart</Link>
+        {data.user && <Link to="/Orders">My Orders</Link>}
         <Link to="/Reservation">Reservations</Link>
         <Link to="/Events">Events</Link>
         {data.user && data.user.role === "admin" && (

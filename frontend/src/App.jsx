@@ -7,6 +7,7 @@ import Cart from "./pages/Cart";
 import Events from "./pages/Events";
 import Home from "./pages/Home";
 import Menu from "./pages/Menu";
+import Orders from "./pages/Orders";
 import Reservation from "./pages/Reservation";
 import Signin from "./pages/Signin";
 import Signup from "./pages/Signup";
@@ -21,6 +22,14 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/Menu" element={<Menu />} />
           <Route path="/Cart" element={<Cart />} />
+          <Route
+            path="/Orders"
+            element={
+              <ProtectedRoute>
+                <Orders />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/Signin" element={<Signin />} />
           <Route path="/Signup" element={<Signup />} />
           <Route
