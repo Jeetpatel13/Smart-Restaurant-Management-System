@@ -66,6 +66,17 @@ eventRouter.get("/", requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
+// GET my events
+eventRouter.get("/mine", requireAuth, async (req, res) => {
+  try {
+    const sql = "SELECT * FROM events WHERE user_id = ?";
+    const [rows] = await pool.execute(sql, [req.session.user.id]);
+    res.json(rows);
+  } catch (error) {
+    res.status(500).json({ message: "Database error" });
+  }
+});
+
 // GET one event
 eventRouter.get("/:id", requireAuth, async (req, res) => {
   try {
@@ -80,17 +91,6 @@ eventRouter.get("/:id", requireAuth, async (req, res) => {
         .json({ message: "You can only view your own events" });
     }
     res.json(rows[0]);
-  } catch (error) {
-    res.status(500).json({ message: "Database error" });
-  }
-});
-
-// GET my events
-eventRouter.get("/mine", requireAuth, async (req, res) => {
-  try {
-    const sql = "SELECT * FROM events WHERE user_id = ?";
-    const [rows] = await pool.execute(sql, [req.session.user.id]);
-    res.json(rows);
   } catch (error) {
     res.status(500).json({ message: "Database error" });
   }

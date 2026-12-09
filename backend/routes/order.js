@@ -82,11 +82,27 @@ orderRouter.get("/", requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
+// GET my orders (the signed-in user)
+orderRouter.get("/mine", requireAuth, async (req, res) => {
+  try {
+    const sql = "SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC";
+    const [rows] = await pool.execute(sql, [req.session.user.id]);
+    res.json(rows);
+  } catch (error) {
+    res.status(500).json({ message: "Database error" });
+  }
+});
+
 // GET one order with its items
 orderRouter.get("/:id", requireAuth, async (req, res) => {
   try {
     const sql = "SELECT * FROM orders WHERE id = ?";
+
     const [orders] = await pool.execute(sql, [req.params.id]);
+
+    if (orders.length === 0) {
+      return res.status(404).json({ message: "Order not found" });
+    }
 
     if (!canAccess(req, orders[0].user_id)) {
       return res
