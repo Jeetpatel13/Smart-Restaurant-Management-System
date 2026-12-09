@@ -58,7 +58,9 @@ eventRouter.post("/", requireAuth, async (req, res) => {
 // GET all events
 eventRouter.get("/", requireAuth, requireAdmin, async (req, res) => {
   try {
-    const sql = "SELECT * FROM events";
+    // const sql = "SELECT * FROM events";
+    const sql =
+      "SELECT e.*, u.name AS customer FROM events e JOIN users u ON e.user_id = u.id ORDER BY e.event_date, e.event_time";
     const [rows] = await pool.execute(sql);
     res.json(rows);
   } catch (error) {

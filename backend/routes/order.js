@@ -74,7 +74,9 @@ orderRouter.post("/", requireAuth, async (req, res) => {
 // GET all orders
 orderRouter.get("/", requireAuth, requireAdmin, async (req, res) => {
   try {
-    const sql = "SELECT * FROM orders";
+    // const sql = "SELECT * FROM orders";
+    const sql =
+      "SELECT o.*, u.name AS customer FROM orders o JOIN users u ON o.user_id = u.id ORDER BY o.id DESC";
     const [rows] = await pool.execute(sql);
     res.json(rows);
   } catch (error) {

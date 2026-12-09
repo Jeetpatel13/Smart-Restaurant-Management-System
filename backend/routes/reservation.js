@@ -119,7 +119,9 @@ reservationRouter.post("/", requireAuth, async (req, res) => {
 // GET all reservations
 reservationRouter.get("/", requireAuth, requireAdmin, async (req, res) => {
   try {
-    const sql = "SELECT * FROM reservations";
+    // const sql = "SELECT * FROM reservations";
+    const sql =
+      "SELECT r.*, u.name AS customer FROM reservations r JOIN users u ON r.user_id = u.id ORDER BY r.reservation_date, r.reservation_time";
     const [rows] = await pool.execute(sql);
     res.json(rows);
   } catch (error) {
