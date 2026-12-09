@@ -127,6 +127,18 @@ reservationRouter.get("/", requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
+// GET my reservations (the signed-in user)
+reservationRouter.get("/mine", requireAuth, async (req, res) => {
+  try {
+    const sql =
+      "SELECT * FROM reservations WHERE user_id = ? ORDER BY reservation_date DESC, reservation_time DESC";
+    const [rows] = await pool.execute(sql, [req.session.user.id]);
+    res.json(rows);
+  } catch (error) {
+    res.status(500).json({ message: "Database error" });
+  }
+});
+
 // GET one reservation
 reservationRouter.get("/:id", requireAuth, async (req, res) => {
   try {
