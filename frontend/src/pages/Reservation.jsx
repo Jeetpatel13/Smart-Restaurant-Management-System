@@ -10,6 +10,8 @@ function Reservation() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  const [editID, setEditID] = useState("");
+
   async function loadReservations() {
     try {
       const response = await fetch(API_URL + "/reservation/mine", {
@@ -27,47 +29,69 @@ function Reservation() {
     loadReservations();
   }, []);
 
-  async function onSubmit(e) {
-    e.preventDefault();
+  function clearForm() {
+    setDate("");
+    setTime("");
+    setGuests("");
+    setType("");
+    setEditID("");
+  }
+
+  function startEdit(r) {
+    setEditID(r.id);
+    setDate(r.reservation_date.slice(0, 10));
+    setTime(r.reservation_time.slice(0, 5));
+    setGuests(r.guests);
+    setType(r.type);
     setMessage("");
-
-    if (date == "" || time == "" || guests == "" || type == "") {
-      setError("Please fill in all the fields");
-      return;
-    }
-    if (Number(guests) < 1) {
-      setError("Guests must be at least 1");
-      return;
-    }
     setError("");
+  }
 
+  async function send(method, path, body) {
     try {
-      const response = await fetch(API_URL + "/reservation", {
-        method: "POST",
+      const response = await fetch(API_URL + path, {
+        method: method,
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({
-          reservation_date: date,
-          reservation_time: time,
-          guests: Number(guests),
-          type: type,
-        }),
+        body: JSON.stringify(body),
       });
       const result = await response.json();
 
       if (!response.ok) {
         setError(result.message);
-        return;
+        return false;
       }
-
       setMessage("Reservation made! Your table is #" + result.table_number);
-      setDate("");
-      setTime("");
-      setGuests("");
-      setType("");
-      loadReservations();
+      setError("");
+      return true;
     } catch (err) {
       setError("Cannot reach the server");
+      return false;
+    }
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    setMessage("");
+
+    const newReservation = {
+      reservation_date: date,
+      reservation_time: time,
+      guests: Number(guests),
+      type: type,
+    };
+
+    let worked;
+    if (editID) {
+      worked = await send("PUT", "/reservation/" + editID, newReservation);
+      setMessage(worked.message);
+    } else {
+      worked = await send("POST", "/reservation", newReservation);
+    }
+
+    if (worked) {
+      clearForm();
+      loadReservations();
     }
   }
 
@@ -118,7 +142,8 @@ function Reservation() {
           onChange={(e) => setType(e.target.value)}
         />
         <br />
-        <button type="submit">Reserve</button>
+        <button type="submit">{editID ? "Save Changes" : "Reserve"}</button>
+        {editID ? <button onClick={clearForm}>Cancel</button> : ""}
       </form>
 
       <p>{message}</p>
@@ -134,6 +159,11 @@ function Reservation() {
             </p>
             <p>Table #{r.table_number}</p>
             <p>Status : {r.status}</p>
+            {r.status !== "Cancelled" ? (
+              <button onClick={() => startEdit(r)}>Edit</button>
+            ) : (
+              ""
+            )}
           </div>
         </div>
       ))}
