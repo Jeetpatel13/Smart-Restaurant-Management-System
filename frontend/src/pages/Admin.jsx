@@ -17,6 +17,7 @@ function Admin() {
   const [error, setError] = useState("");
 
   const [description, setDescription] = useState("");
+  const [ingredients, setIngredients] = useState("");
   const [image, setImage] = useState("");
 
   async function loadList(path, setter) {
@@ -69,6 +70,7 @@ function Admin() {
     setPrice("");
     setEditingId(null);
     setDescription("");
+    setIngredients("");
     setImage("");
   }
 
@@ -78,6 +80,7 @@ function Admin() {
     setCategory(m.category);
     setPrice(String(m.price));
     setDescription(m.description || "");
+    setIngredients(m.ingredients || "");
     setImage(m.image || "");
   }
 
@@ -88,6 +91,7 @@ function Admin() {
       category: category,
       price: Number(price),
       description: description,
+      ingredients: ingredients,
       image: image,
     };
     let worked;
@@ -185,6 +189,12 @@ function Admin() {
               placeholder="Description (optional)"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+            />
+            <br />
+            <textarea
+              placeholder="Ingrediants (optional)"
+              value={ingredients}
+              onChange={(e) => setIngredients(e.target.value)}
             />
             <br />
             <input
