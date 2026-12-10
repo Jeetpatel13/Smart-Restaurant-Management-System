@@ -1,16 +1,19 @@
 import { useContext, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import API_URL from "../api";
 import { AppContext } from "../AppProvider";
 
 function Cart() {
   const data = useContext(AppContext);
+  const navigate = useNavigate();
 
   const [deliveryWay, setDeliveryWay] = useState("Pickup");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
   let total = 0;
-  let totalItems = 0;
   for (let i = 0; i < data.cart.length; i++) {
     total = total + data.cart[i].price * data.cart[i].quantity;
-    totalItems = totalItems + data.cart[i].quantity;
   }
 
   function increase(id) {
@@ -39,19 +42,46 @@ function Cart() {
     data.setCart(data.cart.filter((item, i) => i != index));
   }
 
-  function placeOrder() {
-    data.setOrder([
-      ...data.order,
-      {
-        id: Date.now(),
-        items: data.cart,
-        total_items: totalItems,
-        deliveryType: deliveryWay,
-        total: total,
-        status: "Preparing",
-      },
-    ]);
-    data.setCart([]);
+  async function placeOrder() {
+    setMessage("");
+    setError("");
+
+    if (!data.user) {
+      navigate("/Signin");
+      return;
+    }
+
+    if (data.cart.length === 0) {
+      setError("Cart is Empty....");
+      return;
+    }
+
+    try {
+      const response = await fetch(API_URL + "/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          type: deliveryWay,
+          total: Number(total.toFixed(2)),
+          items: data.cart.map((e) => ({
+            menu_item_id: e.id,
+            quantity: e.quantity,
+          })),
+        }),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        setError(result.message);
+        return;
+      }
+
+      data.setCart([]);
+      setMessage("Order placed! Your order number is #" + result.id);
+    } catch (err) {
+      setError("Cannot reach the server");
+    }
   }
 
   return (
@@ -61,9 +91,10 @@ function Cart() {
       <div className="menu-grid">
         {data.cart.map((item, index) => (
           <div key={index} className="menu-card">
-            <img src={item.image} />
+            <img src={item.image} alt={item.name} />
             <p>
-              {item.category} - {item.name} - {item.price} x {item.quantity}
+              {item.category} - {item.name} - ${item.price.toFixed(2)} x{" "}
+              {item.quantity}
             </p>
             <button onClick={() => decrease(item.id)}>-</button>
             <button onClick={() => increase(item.id)}>+</button>
@@ -83,6 +114,12 @@ function Cart() {
       </select>
 
       <button onClick={placeOrder}>Place Order</button>
+
+      <p>
+        {message} <Link to="/Orders">View my orders</Link>
+      </p>
+
+      <p className="error_message">{error}</p>
     </div>
   );
 }
