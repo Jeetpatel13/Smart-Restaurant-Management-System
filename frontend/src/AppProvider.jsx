@@ -6,7 +6,19 @@ export const AppContext = createContext();
 function AppProvider({ children }) {
   const [menu, setMenu] = useState([]);
   const [menuError, setMenuError] = useState("");
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(() => {
+    try {
+      const saved = localStorage.getItem("cart");
+      return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }, [cart]);
+
   const [order, setOrder] = useState([]);
   const [reservations, setReservations] = useState([]);
   const [user, setUser] = useState(null);
@@ -17,8 +29,28 @@ function AppProvider({ children }) {
     try {
       const response = await fetch(API_URL + "/menu");
       const rows = await response.json();
-      setMenu(rows.map((item) => ({ ...item, price: Number(item.price) })));
+      const result = rows.map((item) => ({
+        ...item,
+        price: Number(item.price),
+      }));
+      setMenu(result);
       setMenuError("");
+
+      setCart((oldCart) => {
+        const updatedCart = [];
+        oldCart.forEach((c) => {
+          const item = result.find((m) => m.id === c.id);
+
+          if (item) {
+            updatedCart.push({
+              ...item,
+              quantity: c.quantity,
+            });
+          }
+        });
+
+        return updatedCart;
+      });
     } catch (error) {
       setMenuError("Cannot load the menu. Is the server running?");
     }

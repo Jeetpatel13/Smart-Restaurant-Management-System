@@ -16,6 +16,7 @@ function Nav() {
     } catch (error) {
       console.error(error);
     }
+    localStorage.clear();
     data.setUser(null);
     navigate("/");
   }
