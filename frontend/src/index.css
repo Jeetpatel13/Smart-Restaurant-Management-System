@@ -167,3 +167,9 @@ textarea {
   flex: 1;
   min-width: 280px;
 }
+
+.menu-detail {
+  color: #555;
+  font-size: 14px;
+  padding: 0 10px;
+}

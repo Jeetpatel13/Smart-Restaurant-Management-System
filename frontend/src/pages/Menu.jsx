@@ -52,6 +52,8 @@ function Menu() {
             <p>
               {item.category} - ${item.price.toFixed(2)}
             </p>
+            <p className="menu-detail">{item.description}</p>
+            <p className="menu-detail">Ingredients : {item.ingredients}</p>
             {item.available ? (
               <button onClick={() => addToCart(item)}>Add to Cart</button>
             ) : (
