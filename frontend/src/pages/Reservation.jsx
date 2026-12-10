@@ -1,58 +1,80 @@
-import { useContext, useState } from "react";
-import { AppContext } from "../AppProvider";
+import { useEffect, useState } from "react";
+import API_URL from "../api";
 
 function Reservation() {
-  const data = useContext(AppContext);
-  const [name, setName] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [guests, setGuests] = useState("");
   const [type, setType] = useState("");
+  const [reservations, setReservations] = useState([]);
+  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  function onSubmit(e) {
-    e.preventDefault();
+  async function loadReservations() {
+    try {
+      const response = await fetch(API_URL + "/reservation/mine", {
+        credentials: "include",
+      });
+      if (response.ok) {
+        setReservations(await response.json());
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
 
-    if (name == "" || date == "" || time == "" || guests == "" || type == "") {
-      setError("Please Fill all the fileds");
+  useEffect(() => {
+    loadReservations();
+  }, []);
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    setMessage("");
+
+    if (date == "" || time == "" || guests == "" || type == "") {
+      setError("Please fill in all the fields");
       return;
     }
     if (Number(guests) < 1) {
       setError("Guests must be at least 1");
       return;
     }
-
     setError("");
-    data.setReservations([
-      ...data.reservations,
-      {
-        id: Date.now(),
-        name: name,
-        date: date,
-        time: time,
-        guests: guests,
-        type: type,
-        status: "Pending",
-      },
-    ]);
-    setName("");
-    setDate("");
-    setGuests("");
-    setTime("");
-    setType("");
+
+    try {
+      const response = await fetch(API_URL + "/reservation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          reservation_date: date,
+          reservation_time: time,
+          guests: Number(guests),
+          type: type,
+        }),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        setError(result.message);
+        return;
+      }
+
+      setMessage("Reservation made! Your table is #" + result.table_number);
+      setDate("");
+      setTime("");
+      setGuests("");
+      setType("");
+      loadReservations();
+    } catch (err) {
+      setError("Cannot reach the server");
+    }
   }
 
   return (
     <div className="page">
       <h1>Reservation - Book a Table</h1>
       <form onSubmit={onSubmit}>
-        Name :
-        <input
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <br />
         Date :
         <input
           type="date"
@@ -99,13 +121,20 @@ function Reservation() {
         <button type="submit">Reserve</button>
       </form>
 
+      <p>{message}</p>
       <p className="error_message">{error}</p>
-      {data.reservations.map((e) => (
-        <div key={e.id} className="menu-card">
-          <p>
-            {e.name} - {e.date} - {e.time} - {e.guests} Guests - {e.type}
-          </p>
-          <p>Status : {e.status}</p>
+
+      <h2>My Reservations</h2>
+      {reservations.map((r) => (
+        <div key={r.id} className="menu-card">
+          <div className="menu-info">
+            <p>
+              {r.reservation_date.slice(0, 10)} -{" "}
+              {r.reservation_time.slice(0, 5)}- {r.guests} guests - {r.type}
+            </p>
+            <p>Table #{r.table_number}</p>
+            <p>Status : {r.status}</p>
+          </div>
         </div>
       ))}
     </div>
