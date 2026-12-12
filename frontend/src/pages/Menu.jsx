@@ -5,11 +5,15 @@ function Menu() {
   const data = useContext(AppContext);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [dietary, setDietary] = useState("All");
+  const [maxPrice, setMaxPrice] = useState("All");
 
   const filtered = data.menu.filter(
     (e) =>
       e.name.toLowerCase().includes(search.toLowerCase()) &&
-      (category == "All" || e.category == category),
+      (category == "All" || e.category == category) &&
+      (dietary == "All" || (e.dietary || "").includes(dietary)) &&
+      (maxPrice == "All" || e.price <= Number(maxPrice)),
   );
 
   function addToCart(item) {
@@ -41,6 +45,26 @@ function Menu() {
         <option>Main</option>
         <option>Desserts</option>
         <option>Drinks</option>
+      </select>
+      <select
+        className="form-select"
+        value={dietary}
+        onChange={(e) => setDietary(e.target.value)}
+      >
+        <option value="All">Any diet</option>
+        <option>vegetarian</option>
+        <option>vegan</option>
+        <option>Gluten-Free</option>
+      </select>
+      <select
+        className="form-select"
+        value={maxPrice}
+        onChange={(e) => setMaxPrice(e.target.value)}
+      >
+        <option value="All">Any price</option>
+        <option value="10">$10 or less</option>
+        <option value="15">$15 or less</option>
+        <option value="20">$20 or less</option>
       </select>
 
       <div className="menu-grid">

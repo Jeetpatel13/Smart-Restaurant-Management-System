@@ -19,6 +19,7 @@ function Admin() {
   const [description, setDescription] = useState("");
   const [ingredients, setIngredients] = useState("");
   const [image, setImage] = useState("");
+  const [dietary, setDietary] = useState("");
 
   async function loadList(path, setter) {
     try {
@@ -72,6 +73,7 @@ function Admin() {
     setDescription("");
     setIngredients("");
     setImage("");
+    setDietary("");
   }
 
   function startEdit(m) {
@@ -82,6 +84,7 @@ function Admin() {
     setDescription(m.description || "");
     setIngredients(m.ingredients || "");
     setImage(m.image || "");
+    setDietary(m.dietary || "");
   }
 
   async function onSubmit(e) {
@@ -93,6 +96,7 @@ function Admin() {
       description: description,
       ingredients: ingredients,
       image: image,
+      dietary: dietary,
     };
     let worked;
 
@@ -195,6 +199,12 @@ function Admin() {
               placeholder="Ingrediants (optional)"
               value={ingredients}
               onChange={(e) => setIngredients(e.target.value)}
+            />
+            <br />
+            <input
+              placeholder="Dietary, e.g. Vegetarian, Gluten-Free"
+              value={dietary}
+              onChange={(e) => setDietary(e.target.value)}
             />
             <br />
             <input
