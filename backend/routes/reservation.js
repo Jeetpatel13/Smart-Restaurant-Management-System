@@ -227,20 +227,36 @@ reservationRouter.put("/:id", requireAuth, async (req, res) => {
   }
 });
 
-// UPDATE reservation status
-reservationRouter.put(
-  "/:id/status",
-  requireAuth,
-  requireAdmin,
-  async (req, res) => {
-    try {
-      const sql = "UPDATE reservations SET status = ? WHERE id = ?";
-      await pool.execute(sql, [req.body.status, req.params.id]);
-      res.json({ message: "Reservation status updated" });
-    } catch (error) {
-      res.status(500).json({ message: "Database error" });
+// UPDATE status (admin: any status, owner: cancel only)
+reservationRouter.put("/:id/status", requireAuth, async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    const [rows] = await pool.execute(
+      "SELECT user_id FROM reservations WHERE id = ?",
+      [req.params.id],
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ message: "Reservation not found" });
     }
-  },
-);
+
+    const isAdmin = req.session.user.role === "admin";
+    const isOwnerCancel =
+      status === "Cancelled" && canAccess(req, rows[0].user_id);
+
+    if (!isAdmin && !isOwnerCancel) {
+      return res.status(403).json({ message: "Not allowed" });
+    }
+
+    await pool.execute("UPDATE reservations SET status = ? WHERE id = ?", [
+      status,
+      req.params.id,
+    ]);
+    res.json({ message: "Reservation status updated" });
+  } catch (error) {
+    res.status(500).json({ message: "Database error" });
+  }
+});
 
 export default reservationRouter;

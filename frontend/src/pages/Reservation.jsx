@@ -61,12 +61,26 @@ function Reservation() {
         setError(result.message);
         return false;
       }
-      setMessage("Reservation made! Your table is #" + result.table_number);
+      setMessage("Reservation saved! Your table is #" + result.table_number);
       setError("");
       return true;
     } catch (err) {
       setError("Cannot reach the server");
       return false;
+    }
+  }
+
+  async function cancelReservation(r) {
+    if (!window.confirm("Cancel this reservation?")) return;
+
+    const worked = await send("PUT", "/reservation/" + r.id + "/status", {
+      status: "Cancelled",
+    });
+
+    if (worked) {
+      setMessage("Reservation cancelled");
+      clearForm();
+      loadReservations();
     }
   }
 
@@ -84,7 +98,6 @@ function Reservation() {
     let worked;
     if (editID) {
       worked = await send("PUT", "/reservation/" + editID, newReservation);
-      setMessage(worked.message);
     } else {
       worked = await send("POST", "/reservation", newReservation);
     }
@@ -96,18 +109,22 @@ function Reservation() {
   }
 
   return (
-    <div className="page">
-      <h1>Reservation - Book a Table</h1>
+    <div className="page container">
+      <h1>Book a Table</h1>
       <form onSubmit={onSubmit}>
-        Date :
+        <label>Date</label>
         <input
+          className="form-control"
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
         />
-        <br />
-        Time :
-        <select value={time} onChange={(e) => setTime(e.target.value)}>
+        <label>Time</label>
+        <select
+          className="form-select"
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+        >
           <option value="">Select a time</option>
           <option value="09:00">9:00 AM</option>
           <option value="10:00">10:00 AM</option>
@@ -125,42 +142,67 @@ function Reservation() {
           <option value="22:00">10:00 PM</option>
           <option value="23:00">11:00 PM</option>
         </select>
-        <br />
-        Guests :
+        <label>Guests</label>
         <input
+          className="form-control"
           type="number"
           placeholder="No. of Guests"
           value={guests}
           onChange={(e) => setGuests(e.target.value)}
         />
-        <br />
-        Type :
+        <label>Type</label>
         <input
+          className="form-control"
           type="text"
           placeholder="Type of event"
           value={type}
           onChange={(e) => setType(e.target.value)}
         />
-        <br />
-        <button type="submit">{editID ? "Save Changes" : "Reserve"}</button>
-        {editID ? <button onClick={clearForm}>Cancel</button> : ""}
+        <button className="btn btn-primary" type="submit">
+          {editID ? "Save Changes" : "Reserve"}
+        </button>
+        {editID ? (
+          <button
+            className="btn btn-outline-primary btn-sm"
+            onClick={clearForm}
+          >
+            Cancel
+          </button>
+        ) : (
+          ""
+        )}
       </form>
 
-      <p>{message}</p>
-      <p className="error_message">{error}</p>
+      {message && <p className="alert alert-success">{message}</p>}
+      {error && <p className="alert alert-danger">{error}</p>}
 
       <h2>My Reservations</h2>
       {reservations.map((r) => (
-        <div key={r.id} className="menu-card">
-          <div className="menu-info">
+        <div key={r.id} className="menu-card card">
+          <div className="menu-info card-body">
             <p>
               {r.reservation_date.slice(0, 10)} -{" "}
               {r.reservation_time.slice(0, 5)}- {r.guests} guests - {r.type}
             </p>
             <p>Table #{r.table_number}</p>
-            <p>Status : {r.status}</p>
+            <p className={"badge rounded-pill status " + r.status}>
+              {r.status}
+            </p>
             {r.status !== "Cancelled" ? (
-              <button onClick={() => startEdit(r)}>Edit</button>
+              <>
+                <button
+                  className="btn btn-outline-primary btn-sm"
+                  onClick={() => startEdit(r)}
+                >
+                  Edit
+                </button>
+                <button
+                  className="btn btn-outline-danger btn-sm"
+                  onClick={() => cancelReservation(r)}
+                >
+                  Cancel reservation
+                </button>
+              </>
             ) : (
               ""
             )}
