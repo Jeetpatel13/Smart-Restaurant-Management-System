@@ -1,14 +1,14 @@
 # Smart Restaurant Management System
 
-A restaurant web app for **SODV2201 – Web Programming** (Bow Valley College).
+A full-stack restaurant web app for **SODV2201 – Web Programming** (Bow Valley College).
 
 | Part | Status |
 | --- | --- |
 | Assignment 1 – React frontend (`frontend/`) | Done |
 | Assignment 2 – Node.js + Express + MySQL backend (`backend/`) | Done |
-| Final project – connect the frontend to the backend | Planned |
+| Final project – connect the frontend to the backend | Done |
 
-The frontend currently runs on its own with local React state. Connecting it to the backend API is part of the final project.
+The React frontend is connected to the Express API, so users, menu items, orders, reservations and events are saved in MySQL. The cart is kept in React until the order is placed.
 
 ## Project Structure
 
@@ -18,18 +18,63 @@ Smart-Restaurant-Management-System/
 └── backend/    Express REST API with MySQL
 ```
 
-## Frontend (Assignment 1)
+## Features
 
-### Features
+**Customer**
 
-- **Customer:** browse the menu with search and category filter, add items to a cart with quantities, choose pickup or delivery and place an order, book a table with a date and time, ask the simulated AI chatbot about the menu
-- **Admin:** dashboard to manage menu items, update order status and approve or cancel reservations
+- Sign up, sign in and log out, with protected pages
+- Browse the menu, search, and filter by category and price
+- Add items to a cart, choose pickup or delivery and place an order
+- View order history and order status
+- Book, edit and cancel a table reservation
+- Book a birthday party or corporate gathering
+- Ask the simulated AI chatbot common questions
 
-### Tech Stack
+**Admin**
 
-React, Vite, React Router, Context API, CSS
+- Add, edit and remove menu items
+- View orders and update their status
+- Approve or cancel reservations and events
 
-### Run Locally
+## Tech Stack
+
+- **Frontend:** React, Vite, React Router, Context API, CSS
+- **Backend:** Node.js, Express, MySQL (`mysql2`), `express-session` with `express-mysql-session`, `bcrypt`, `cors`, `dotenv`
+
+## Setup
+
+### 1. Database
+
+1. Make sure MySQL is running.
+2. Run `backend/schema.sql` in MySQL Workbench. It creates the `restaurant_db` database, the tables and the starting menu.
+
+### 2. Backend
+
+In the `backend` folder, copy `.env.example` to `.env` and fill in your values:
+
+```
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=restaurant_db
+SESSION_SECRET=any_long_random_text
+PORT=3000
+```
+
+Then install and start the server:
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+The API runs on <http://localhost:3000>. The `sessions` table is created automatically the first time the server starts.
+
+### 3. Frontend
+
+In a second terminal:
 
 ```bash
 cd frontend
@@ -37,47 +82,18 @@ npm install
 npm run dev
 ```
 
-Runs on <http://localhost:5173>
-
-## Backend (Assignment 2)
-
-A REST API built with Node.js and Express. Data is stored in MySQL, and users stay signed in with server-side sessions.
-
-### Tech Stack
-
-Node.js, Express, MySQL (`mysql2`), `express-session` with `express-mysql-session`, `bcrypt`, `cors`, `dotenv`
-
-### Setup
-
-1. Make sure MySQL is running.
-2. Run `backend/schema.sql` in MySQL Workbench. It creates the `restaurant_db` database, the tables and the starting menu.
-3. In the `backend` folder, copy `.env.example` to `.env` and fill in your values:
-
-   ```
-   DB_HOST=localhost
-   DB_PORT=3306
-   DB_USER=root
-   DB_PASSWORD=your_mysql_password
-   DB_NAME=restaurant_db
-   SESSION_SECRET=any_long_random_text
-   PORT=3000
-   ```
-
-4. Install and start the server:
-
-   ```bash
-   cd backend
-   npm install
-   npm run dev
-   ```
-
-The API runs on <http://localhost:3000>. The `sessions` table is created automatically the first time the server starts.
+The app runs on <http://localhost:5173>.
 
 ### Admin Account
 
-Every signup creates a **customer**. To create the admin account, sign up with the name `Jeet` and the email `jeet@test.com`.
+Every signup creates a **customer**. To make an account an admin, sign up first, then run this in MySQL Workbench with your email, and sign in again:
 
-### API Endpoints
+```sql
+USE restaurant_db;
+UPDATE users SET role = 'admin' WHERE email = 'your_email@example.com';
+```
+
+## API Endpoints
 
 **Authentication**
 
@@ -103,6 +119,7 @@ Every signup creates a **customer**. To create the admin account, sign up with t
 | --- | --- | --- |
 | POST | `/api/order` | Place an order (signed in) |
 | GET | `/api/order` | View all orders (admin) |
+| GET | `/api/order/mine` | View my orders (signed in) |
 | GET | `/api/order/:id` | View one order with its items (owner or admin) |
 | PUT | `/api/order/:id/status` | Update the status (admin) |
 
@@ -112,9 +129,10 @@ Every signup creates a **customer**. To create the admin account, sign up with t
 | --- | --- | --- |
 | POST | `/api/reservation` | Make a reservation (signed in) |
 | GET | `/api/reservation` | View all reservations (admin) |
+| GET | `/api/reservation/mine` | View my reservations (signed in) |
 | GET | `/api/reservation/:id` | View one reservation (owner or admin) |
 | PUT | `/api/reservation/:id` | Update a reservation (owner or admin) |
-| PUT | `/api/reservation/:id/status` | Approve or cancel (admin) |
+| PUT | `/api/reservation/:id/status` | Admin sets any status; owner can cancel |
 
 **Events**
 
@@ -122,6 +140,7 @@ Every signup creates a **customer**. To create the admin account, sign up with t
 | --- | --- | --- |
 | POST | `/api/event` | Book an event (signed in) |
 | GET | `/api/event` | View all events (admin) |
+| GET | `/api/event/mine` | View my events (signed in) |
 | GET | `/api/event/:id` | View one event (owner or admin) |
 | PUT | `/api/event/:id/status` | Approve or cancel (admin) |
 
@@ -134,7 +153,7 @@ Every signup creates a **customer**. To create the admin account, sign up with t
 | PUT | `/api/user/:id` | Update a user (the user or admin) |
 | DELETE | `/api/user/:id` | Delete a user (the user or admin) |
 
-### Security and Validation
+## Security and Validation
 
 - Passwords are hashed with bcrypt, and the API never returns them.
 - Sessions are stored in MySQL, and the browser only keeps a session cookie.
