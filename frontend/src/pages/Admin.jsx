@@ -15,6 +15,7 @@ function Admin() {
   const [events, setEvents] = useState([]);
   const [details, setDetails] = useState({});
   const [error, setError] = useState("");
+  const [tab, setTab] = useState("Menu");
 
   const [description, setDescription] = useState("");
   const [ingredients, setIngredients] = useState("");
@@ -114,6 +115,7 @@ function Admin() {
   }
 
   async function removeItem(id) {
+    if (!window.confirm("Remove this dish?")) return;
     if (await send("DELETE", "/menu/" + id)) {
       data.loadMenu();
     }
@@ -157,103 +159,231 @@ function Admin() {
     }
   }
 
+  const revenue = orders.reduce((sum, o) => sum + Number(o.total), 0);
+  const waiting = (list) => list.filter((x) => x.status === "Pending").length;
+  const tiles = [
+    ["Orders", orders.length],
+    ["Revenue", "$" + revenue.toFixed(2)],
+    ["Pending reservations", waiting(reservations)],
+    ["Pending events", waiting(events)],
+  ];
+
+  function badge(status) {
+    return (
+      <span className={"badge rounded-pill status " + status}>{status}</span>
+    );
+  }
+
+  function decide(path, listPath, setter) {
+    return (
+      <>
+        <button
+          className="btn btn-primary btn-sm me-2"
+          onClick={() => changeStatus(path, "Approved", listPath, setter)}
+        >
+          Approve
+        </button>
+        <button
+          className="btn btn-outline-danger btn-sm"
+          onClick={() => changeStatus(path, "Cancelled", listPath, setter)}
+        >
+          Cancel
+        </button>
+      </>
+    );
+  }
+
+  function table(headings, rows) {
+    return (
+      <div className="card table-responsive">
+        <table className="table table-hover align-middle mb-0 text-start">
+          <thead>
+            <tr>
+              {headings.map((h) => (
+                <th key={h}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>{rows}</tbody>
+        </table>
+      </div>
+    );
+  }
+
   return (
     <div className="admin-page">
-      <h1>Admin</h1>
-      <p className="error_message">{error}</p>
+      <h1>Dashboard</h1>
+      {error && <p className="alert alert-danger">{error}</p>}
 
-      <div className="admin">
-        <div className="column">
-          <h2>Menu</h2>
-          <form onSubmit={onSubmit}>
-            <input
-              placeholder="Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <br />
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              <option>Starters</option>
-              <option>Main</option>
-              <option>Desserts</option>
-              <option>Drinks</option>
-            </select>
-            <br />
-            <input
-              type="number"
-              value={price}
-              placeholder="Price"
-              onChange={(e) => setPrice(e.target.value)}
-            />
-            <br />
-            <textarea
-              placeholder="Description (optional)"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-            <br />
-            <textarea
-              placeholder="Ingrediants (optional)"
-              value={ingredients}
-              onChange={(e) => setIngredients(e.target.value)}
-            />
-            <br />
-            <input
-              placeholder="Dietary, e.g. Vegetarian, Gluten-Free"
-              value={dietary}
-              onChange={(e) => setDietary(e.target.value)}
-            />
-            <br />
-            <input
-              placeholder="Image Path (optional)"
-              value={image}
-              onChange={(e) => setImage(e.target.value)}
-            />
-            <button type="submit">
-              {editingId ? "Save Changes" : "Add Item"}
-            </button>
-            {editingId && (
-              <button type="button" onClick={clearForm}>
-                Cancel
+      <div className="tiles">
+        {tiles.map(([label, value]) => (
+          <div key={label} className="card tile">
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+
+      <div className="chips">
+        {["Menu", "Orders", "Reservations", "Events"].map((t) => (
+          <button
+            key={t}
+            className={tab === t ? "chip active" : "chip"}
+            onClick={() => setTab(t)}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+
+      {tab === "Menu" && (
+        <>
+          <form
+            className="card row g-2 flex-row p-3 mb-4 mx-0"
+            onSubmit={onSubmit}
+          >
+            <h3 className="text-start">
+              {editingId ? "Edit dish" : "Add a dish"}
+            </h3>
+            <div className="col-md-4">
+              <input
+                className="form-control"
+                type="text"
+                placeholder="Name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+            <div className="col-md-4">
+              <select
+                className="form-select"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                <option>Starters</option>
+                <option>Main</option>
+                <option>Desserts</option>
+                <option>Drinks</option>
+              </select>
+            </div>
+            <div className="col-md-4">
+              <input
+                className="form-control"
+                type="number"
+                placeholder="Price"
+                step="0.01"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+              />
+            </div>
+            <div className="col-md-6">
+              <input
+                className="form-control"
+                type="text"
+                placeholder="Description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+            <div className="col-md-6">
+              <input
+                className="form-control"
+                type="text"
+                placeholder="Ingredients"
+                value={ingredients}
+                onChange={(e) => setIngredients(e.target.value)}
+              />
+            </div>
+            <div className="col-md-6">
+              <input
+                className="form-control"
+                type="text"
+                placeholder="Dietary, e.g. Vegetarian"
+                value={dietary}
+                onChange={(e) => setDietary(e.target.value)}
+              />
+            </div>
+            <div className="col-md-6">
+              <input
+                className="form-control"
+                type="text"
+                placeholder="Image path, e.g. /images/Tiramisu.jpg"
+                value={image}
+                onChange={(e) => setImage(e.target.value)}
+              />
+            </div>
+            <div className="col-12 text-end">
+              {editingId && (
+                <button
+                  className="btn btn-link"
+                  type="button"
+                  onClick={clearForm}
+                >
+                  Cancel
+                </button>
+              )}
+              <button className="btn btn-primary" type="submit">
+                {editingId ? "Save changes" : "Add dish"}
               </button>
-            )}
+            </div>
           </form>
 
-          {data.menu.map((m) => (
-            <div key={m.id} className="menu-card">
-              {m.image && <img src={m.image} alt={m.name} />}
-              <div className="menu-info">
-                <p>
-                  {m.name} - ${m.price.toFixed(2)} - {m.category}
-                </p>
-                <p>{m.available ? "Available" : "Not available"}</p>
-                <p>{m.description}</p>
-                <button onClick={() => startEdit(m)}>Edit</button>
-                <button onClick={() => toggleAvailable(m)}>
-                  {m.available ? "Mark unavailable" : "Mark available"}
-                </button>
-                <button onClick={() => removeItem(m.id)}>Remove</button>
-              </div>
-            </div>
-          ))}
-        </div>
+          {table(
+            ["Dish", "Category", "Price", "Availability", "Actions"],
+            data.menu.map((m) => (
+              <tr key={m.id}>
+                <td>
+                  {m.image && <img className="thumb" src={m.image} alt="" />}
+                  {m.name}
+                </td>
+                <td>{m.category}</td>
+                <td>${m.price.toFixed(2)}</td>
+                <td>
+                  <button
+                    className={
+                      "btn btn-sm " +
+                      (m.available
+                        ? "btn-outline-success"
+                        : "btn-outline-secondary")
+                    }
+                    title="Click to change"
+                    onClick={() => toggleAvailable(m)}
+                  >
+                    {m.available ? "Available" : "Unavailable"}
+                  </button>
+                </td>
+                <td>
+                  <button
+                    className="btn btn-outline-primary btn-sm me-2"
+                    onClick={() => startEdit(m)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    className="btn btn-outline-danger btn-sm"
+                    onClick={() => removeItem(m.id)}
+                  >
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            )),
+          )}
+        </>
+      )}
 
-        <div className="column">
-          <h2>Orders</h2>
-          {orders.map((o) => (
-            <div key={o.id} className="menu-card">
-              <div className="menu-info">
-                <p>
-                  Order #{o.id} - {o.customer}
-                </p>
-                <p>
-                  {o.type} - {o.total_items} items - $
-                  {Number(o.total).toFixed(2)}
-                </p>
+      {tab === "Orders" &&
+        table(
+          ["Order", "Customer", "Type", "Total", "Status", "Items"],
+          orders.map((o) => (
+            <tr key={o.id}>
+              <td>#{o.id}</td>
+              <td>{o.customer}</td>
+              <td>{o.type}</td>
+              <td>${Number(o.total).toFixed(2)}</td>
+              <td>
                 <select
+                  className="form-select form-select-sm"
                   value={o.status}
                   onChange={(e) =>
                     changeStatus(
@@ -268,106 +398,75 @@ function Admin() {
                   <option>Ready</option>
                   <option>Delivered</option>
                 </select>
-                <br />
-                <button onClick={() => toggleItems(o.id)}>
-                  {details[o.id] ? "Hide items" : "Show items"}
+              </td>
+              <td>
+                <button
+                  className="btn btn-outline-primary btn-sm"
+                  onClick={() => toggleItems(o.id)}
+                >
+                  {details[o.id] ? "Hide" : "Show " + o.total_items}
                 </button>
-                {details[o.id] &&
-                  details[o.id].map((item) => (
-                    <p>
-                      {item.name} x {item.quantity}
-                    </p>
-                  ))}
-              </div>
-            </div>
-          ))}
-        </div>
+                {details[o.id]?.map((item, i) => (
+                  <div key={i}>
+                    {item.name} x {item.quantity}
+                  </div>
+                ))}
+              </td>
+            </tr>
+          )),
+        )}
 
-        <div className="column">
-          <h2>Reservations</h2>
-          {reservations.map((r) => (
-            <div key={r.id} className="menu-card">
-              <div className="menu-info">
-                <p>
-                  {r.customer} - {r.reservation_date.slice(0, 10)} at{" "}
-                  {r.reservation_time.slice(0, 5)}
-                </p>
-                <p>
-                  {r.guests} guests - {r.type} - Table #{r.table_number}
-                </p>
-                <p>Status : {r.status}</p>
-                <button
-                  onClick={() =>
-                    changeStatus(
-                      "/reservation/" + r.id,
-                      "Approved",
-                      "/reservation",
-                      setReservations,
-                    )
-                  }
-                >
-                  Approve
-                </button>
-                <button
-                  onClick={() =>
-                    changeStatus(
-                      "/reservation/" + r.id,
-                      "Cancelled",
-                      "/reservation",
-                      setReservations,
-                    )
-                  }
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+      {tab === "Reservations" &&
+        table(
+          ["Customer", "When", "Guests", "Table", "Status", "Actions"],
+          reservations.map((r) => (
+            <tr key={r.id}>
+              <td>{r.customer}</td>
+              <td>
+                {r.reservation_date.slice(0, 10)} at{" "}
+                {r.reservation_time.slice(0, 5)}
+              </td>
+              <td>
+                {r.guests} ({r.type})
+              </td>
+              <td>#{r.table_number}</td>
+              <td>{badge(r.status)}</td>
+              <td>
+                {decide(
+                  "/reservation/" + r.id,
+                  "/reservation",
+                  setReservations,
+                )}
+              </td>
+            </tr>
+          )),
+        )}
 
-        <div className="column">
-          <h2>Events</h2>
-          {events.map((ev) => (
-            <div key={ev.id} className="menu-card">
-              <div className="menu-info">
-                <p>
-                  {ev.customer} - {ev.event_type}
-                </p>
-                <p>
-                  {ev.event_date.slice(0, 10)} at {ev.event_time.slice(0, 5)} -{" "}
-                  {ev.guests} guests
-                </p>
-                <p>Requirements: {ev.requirements || "None"}</p>
-                <p>Status : {ev.status}</p>
-                <button
-                  onClick={() =>
-                    changeStatus(
-                      "/event/" + ev.id,
-                      "Approved",
-                      "/event",
-                      setEvents,
-                    )
-                  }
-                >
-                  Approve
-                </button>
-                <button
-                  onClick={() =>
-                    changeStatus(
-                      "/event/" + ev.id,
-                      "Cancelled",
-                      "/event",
-                      setEvents,
-                    )
-                  }
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      {tab === "Events" &&
+        table(
+          [
+            "Customer",
+            "Event",
+            "When",
+            "Guests",
+            "Requirements",
+            "Status",
+            "Actions",
+          ],
+          events.map((ev) => (
+            <tr key={ev.id}>
+              <td>{ev.customer}</td>
+              <td>{ev.event_type}</td>
+              <td>
+                {ev.event_date.slice(0, 10)} at {ev.event_time.slice(0, 5)}
+              </td>
+              <td>{ev.guests}</td>
+              <td>{ev.requirements || "None"}</td>
+              <td>{badge(ev.status)}</td>
+              <td>{decide("/event/" + ev.id, "/event", setEvents)}</td>
+            </tr>
+          )),
+        )}
     </div>
   );
 }
