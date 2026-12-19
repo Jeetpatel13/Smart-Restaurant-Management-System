@@ -10,30 +10,40 @@ function Home() {
   return (
     <div>
       <div className="hero">
-        <h1>Welcome to Smart Restaurant</h1>
-        <p>Fresh food, made with love. Order online or book a table.</p>
-        <Link to="/Menu">
-          <button>View Menu</button>
-        </Link>
-        <Link to="/Reservation">
-          <button>Book a Table</button>
-        </Link>
+        <h1>Fresh food, made with love</h1>
+        <p>Join us at Smart Restaurant. Order online or book a table.</p>
+        <div>
+          <Link to="/Menu" className="btn btn-brass btn-lg">
+            View Menu
+          </Link>
+          <Link to="/Reservation" className="btn btn-outline-light btn-lg">
+            Book a Table
+          </Link>
+        </div>
       </div>
 
-      <div className="page">
+      <div className="page container">
         <h2>Popular Dishes</h2>
         <div className="dish-row">
           {pizza && (
-            <div className="dish-card">
-              <img src={pizza.image} alt={pizza.name} />
+            <div className="dish-card card">
+              <img
+                className="card-img-top"
+                src={pizza.image}
+                alt={pizza.name}
+              />
               <h3>{pizza.name}</h3>
               <p>${pizza.price.toFixed(2)}</p>
             </div>
           )}
 
           {alfredo && (
-            <div className="dish-card">
-              <img src={alfredo.image} alt={alfredo.name} />
+            <div className="dish-card card">
+              <img
+                className="card-img-top"
+                src={alfredo.image}
+                alt={alfredo.name}
+              />
               <h3>{alfredo.name}</h3>
               <p>${alfredo.price.toFixed(2)}</p>
             </div>
