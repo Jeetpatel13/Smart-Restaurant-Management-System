@@ -35,29 +35,47 @@ function Signin() {
   }
 
   return (
-    <div className="page">
-      <h1>Sign In</h1>
-      <form onSubmit={onSubmit}>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <br />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <br />
-        <button type="submit">Sign In</button>
-      </form>
-      <p className="error_message">{error}</p>
-      <p>
-        No account? <Link to="/Signup">Sign up</Link>
-      </p>
+    <div className="auth">
+      <div className="auth-card">
+        <div className="auth-photo">
+          <h2>Smart Restaurant</h2>
+          <p>Fresh food, made with love.</p>
+        </div>
+
+        <form onSubmit={onSubmit}>
+          <h1>Welcome back</h1>
+          <p className="auth-intro">Sign in to order and book a table.</p>
+          <label htmlFor="email">Email</label>
+          <input
+            className="form-control"
+            id="email"
+            type="email"
+            placeholder="you@example.com"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <label htmlFor="password">Password</label>
+          <input
+            className="form-control"
+            id="password"
+            type="password"
+            placeholder="Enter your password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          {error && <p className="alert alert-danger">{error}</p>}
+          <button className="btn btn-primary" type="submit">
+            Sign In
+          </button>
+          <p className="auth-switch">
+            No account? <Link to="/Signup">Sign up</Link>
+          </p>
+        </form>
+      </div>
     </div>
   );
 }

@@ -32,35 +32,58 @@ function Signup() {
   }
 
   return (
-    <div className="page">
-      <h1>Sign Up</h1>
-      <form onSubmit={onSubmit}>
-        <input
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <br />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <br />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <br />
-        <button type="submit">Create Account</button>
-      </form>
-      <p className="error_message">{error}</p>
-      <p>
-        Already have an account? <Link to="/Signin">Sign in</Link>
-      </p>
+    <div className="auth">
+      <div className="auth-card">
+        <div className="auth-photo">
+          <h2>Smart Restaurant</h2>
+          <p>Fresh food, made with love.</p>
+        </div>
+
+        <form onSubmit={onSubmit}>
+          <h1>Create your account</h1>
+          <p className="auth-intro">Save your orders and reservations.</p>
+          <label htmlFor="name">Name</label>
+          <input
+            className="form-control"
+            id="name"
+            type="text"
+            placeholder="Your name"
+            autoComplete="name"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <label htmlFor="email">Email</label>
+          <input
+            className="form-control"
+            id="email"
+            type="email"
+            placeholder="you@example.com"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <label htmlFor="password">Password</label>
+          <input
+            className="form-control"
+            id="password"
+            type="password"
+            placeholder="Choose a password"
+            autoComplete="new-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          {error && <p className="alert alert-danger">{error}</p>}
+          <button className="btn btn-primary" type="submit">
+            Create Account
+          </button>
+          <p className="auth-switch">
+            Already have an account? <Link to="/Signin">Sign in</Link>
+          </p>
+        </form>
+      </div>
     </div>
   );
 }
