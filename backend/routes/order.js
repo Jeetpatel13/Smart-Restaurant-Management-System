@@ -4,37 +4,39 @@ import { canAccess, requireAdmin, requireAuth } from "../server.js";
 
 const orderRouter = express.Router();
 
-async function itemsAreValid(items) {
+// returns the total from database prices, or null if an item is invalid
+async function getTotal(items) {
+  let total = 0;
   for (const item of items) {
     const [rows] = await pool.query(
-      "SELECT available FROM menu_items WHERE id = ?",
+      "SELECT price, available FROM menu_items WHERE id = ?",
       [item.menu_item_id],
     );
     if (
-      !item.quantity ||
+      !Number.isInteger(item.quantity) ||
       item.quantity < 1 ||
       rows.length === 0 ||
       !rows[0].available
     ) {
-      return false;
+      return null;
     }
+    total += Number(rows[0].price) * item.quantity;
   }
-  return true;
+  return total.toFixed(2);
 }
 
 // CREATE
 orderRouter.post("/", requireAuth, async (req, res) => {
   try {
-    const { type, total, items } = req.body;
+    const { type, items } = req.body;
     const user_id = req.session.user.id;
 
-    if (!type || !total || !items || items.length === 0) {
-      return res
-        .status(400)
-        .json({ message: "type, total and items are required" });
+    if (!type || !items || items.length === 0) {
+      return res.status(400).json({ message: "type and items are required" });
     }
 
-    if (!(await itemsAreValid(items))) {
+    const total = await getTotal(items);
+    if (total === null) {
       return res
         .status(400)
         .json({ message: "Invalid quantity or menu item not available" });
