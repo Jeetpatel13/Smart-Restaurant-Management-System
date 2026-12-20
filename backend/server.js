@@ -87,12 +87,8 @@ app.post("/api/signup", async (req, res) => {
       return res.status(400).json({ message: "Email already registered" });
     }
 
-    // Assign admin only to Jeet
-    let role = "customer";
-
-    if (name === "Jeet" && email === "jeet@test.com") {
-      role = "admin";
-    }
+    // every signup is a customer
+    const role = "customer";
 
     // Hash password
     const hashed = await bcrypt.hash(password, 10);
