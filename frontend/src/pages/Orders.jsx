@@ -29,7 +29,9 @@ function Orders() {
   // show or hide the dishes of one order
   async function toggleDetails(id) {
     if (details[id]) {
-      setDetails({});
+      const copy = { ...details };
+      delete copy[id];
+      setDetails(copy);
       return;
     }
 
@@ -50,20 +52,25 @@ function Orders() {
   }
 
   return (
-    <div className="page">
+    <div className="page container">
       <h1>My Orders</h1>
-      <p className="error_message">{error}</p>
+      {error && <p className="alert alert-danger">{error}</p>}
 
       {orders.map((o) => (
-        <div key={o.id} className="menu-card">
-          <div className="menu-info">
+        <div key={o.id} className="menu-card card">
+          <div className="menu-info card-body">
             <h3>Order #{o.id}</h3>
             <p>
               {o.type} - {o.total_items} items - ${Number(o.total).toFixed(2)}
             </p>
-            <p>Status: {o.status}</p>
+            <p className={"badge rounded-pill status " + o.status}>
+              {o.status}
+            </p>
 
-            <button onClick={() => toggleDetails(o.id)}>
+            <button
+              className="btn btn-outline-primary btn-sm"
+              onClick={() => toggleDetails(o.id)}
+            >
               {details[o.id] ? "Hide items" : "Show items"}
             </button>
 

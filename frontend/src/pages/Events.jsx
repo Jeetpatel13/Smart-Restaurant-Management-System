@@ -65,11 +65,11 @@ function Events() {
   }
 
   return (
-    <div className="page">
+    <div className="page container">
       <h1>Book an Event</h1>
 
       <form onSubmit={onSubmit}>
-        {/* <select
+        {/* <select className="form-select"
           value={eventType}
           onChange={(e) => setEventType(e.target.value)}
         >
@@ -77,53 +77,58 @@ function Events() {
           <option>Corporate Gathering</option>
         </select> */}
         <input
+          className="form-control"
           type="text"
           value={eventType}
           onChange={(e) => setEventType(e.target.value)}
         />
-        <br />
         <input
+          className="form-control"
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
         />
         <input
+          className="form-control"
           type="time"
           value={time}
           onChange={(e) => setTime(e.target.value)}
         />
-        <br />
         <input
+          className="form-control"
           type="number"
           min="1"
           placeholder="Number of guests"
           value={guests}
           onChange={(e) => setGuests(e.target.value)}
         />
-        <br />
         <textarea
+          className="form-control"
           placeholder="Additional requirements"
           value={requirements}
           onChange={(e) => setRequirements(e.target.value)}
         />
-        <br />
-        <button type="submit">Book Event</button>
+        <button className="btn btn-primary" type="submit">
+          Book Event
+        </button>
       </form>
 
-      <p>{message}</p>
-      <p className="error_message">{error}</p>
+      {message && <p className="alert alert-success">{message}</p>}
+      {error && <p className="alert alert-danger">{error}</p>}
 
       <h2>My Events</h2>
       {events.map((item) => (
-        <div key={item.id} className="menu-card">
-          <div className="menu-info">
+        <div key={item.id} className="menu-card card">
+          <div className="menu-info card-body">
             <h3>{item.event_type}</h3>
             <p>
               {item.event_date} at {item.event_time.slice(0, 5)} - {item.guests}{" "}
               guests
             </p>
             <p>Requirements: {item.requirements || "None"}</p>
-            <p>Status: {item.status}</p>
+            <p className={"badge rounded-pill status " + item.status}>
+              {item.status}
+            </p>
           </div>
         </div>
       ))}

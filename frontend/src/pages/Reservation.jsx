@@ -61,26 +61,12 @@ function Reservation() {
         setError(result.message);
         return false;
       }
-      setMessage("Reservation saved! Your table is #" + result.table_number);
+      setMessage("Reservation made! Your table is #" + result.table_number);
       setError("");
       return true;
     } catch (err) {
       setError("Cannot reach the server");
       return false;
-    }
-  }
-
-  async function cancelReservation(r) {
-    if (!window.confirm("Cancel this reservation?")) return;
-
-    const worked = await send("PUT", "/reservation/" + r.id + "/status", {
-      status: "Cancelled",
-    });
-
-    if (worked) {
-      setMessage("Reservation cancelled");
-      clearForm();
-      loadReservations();
     }
   }
 
@@ -98,6 +84,7 @@ function Reservation() {
     let worked;
     if (editID) {
       worked = await send("PUT", "/reservation/" + editID, newReservation);
+      setMessage(worked.message);
     } else {
       worked = await send("POST", "/reservation", newReservation);
     }
@@ -189,20 +176,12 @@ function Reservation() {
               {r.status}
             </p>
             {r.status !== "Cancelled" ? (
-              <>
-                <button
-                  className="btn btn-outline-primary btn-sm"
-                  onClick={() => startEdit(r)}
-                >
-                  Edit
-                </button>
-                <button
-                  className="btn btn-outline-danger btn-sm"
-                  onClick={() => cancelReservation(r)}
-                >
-                  Cancel reservation
-                </button>
-              </>
+              <button
+                className="btn btn-outline-primary btn-sm"
+                onClick={() => startEdit(r)}
+              >
+                Edit
+              </button>
             ) : (
               ""
             )}
