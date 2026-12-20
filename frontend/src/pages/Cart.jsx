@@ -85,41 +85,67 @@ function Cart() {
   }
 
   return (
-    <div className="page">
+    <div className="page container">
       <h1>Cart</h1>
 
-      <div className="menu-grid">
+      {data.cart.length === 0 && (
+        <p>
+          Your cart is empty. <Link to="/Menu">Browse the menu</Link>
+        </p>
+      )}
+
+      <div>
         {data.cart.map((item, index) => (
-          <div key={index} className="menu-card">
+          <div key={index} className="cart-item card flex-row">
             <img src={item.image} alt={item.name} />
             <p>
               {item.category} - {item.name} - ${item.price.toFixed(2)} x{" "}
               {item.quantity}
             </p>
-            <button onClick={() => decrease(item.id)}>-</button>
-            <button onClick={() => increase(item.id)}>+</button>
-            <button onClick={() => removeItem(index)}>Remove</button>
+            <button
+              className="btn btn-outline-primary btn-sm"
+              onClick={() => decrease(item.id)}
+            >
+              -
+            </button>
+            <button
+              className="btn btn-outline-primary btn-sm"
+              onClick={() => increase(item.id)}
+            >
+              +
+            </button>
+            <button
+              className="btn btn-outline-danger btn-sm"
+              onClick={() => removeItem(index)}
+            >
+              Remove
+            </button>
           </div>
         ))}
       </div>
 
-      <h3>Total : ${total.toFixed(2)}</h3>
+      <div className="cart-summary">
+        <h3>Total : ${total.toFixed(2)}</h3>
 
-      <select
-        value={deliveryWay}
-        onChange={(e) => setDeliveryWay(e.target.value)}
-      >
-        <option>Pickup</option>
-        <option>Delivery</option>
-      </select>
+        <select
+          className="form-select"
+          value={deliveryWay}
+          onChange={(e) => setDeliveryWay(e.target.value)}
+        >
+          <option>Pickup</option>
+          <option>Delivery</option>
+        </select>
 
-      <button onClick={placeOrder}>Place Order</button>
+        <button className="btn btn-primary" onClick={placeOrder}>
+          Place Order
+        </button>
+      </div>
 
       <p>
-        {message} <Link to="/Orders">View my orders</Link>
+        {message} {message && <Link to="/Orders">View my orders</Link>}
       </p>
 
-      <p className="error_message">{error}</p>
+      {error && <p className="alert alert-danger">{error}</p>}
     </div>
   );
 }
