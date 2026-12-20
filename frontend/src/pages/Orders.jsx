@@ -29,9 +29,7 @@ function Orders() {
   // show or hide the dishes of one order
   async function toggleDetails(id) {
     if (details[id]) {
-      const copy = { ...details };
-      delete copy[id];
-      setDetails(copy);
+      setDetails({});
       return;
     }
 
