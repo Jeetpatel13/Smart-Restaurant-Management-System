@@ -26,7 +26,7 @@ function Signup() {
       }
 
       navigate("/Signin");
-    } catch (err) {
+    } catch {
       setError("Cannot reach the server");
     }
   }

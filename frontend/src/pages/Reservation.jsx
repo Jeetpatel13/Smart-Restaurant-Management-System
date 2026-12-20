@@ -64,7 +64,7 @@ function Reservation() {
       setMessage("Reservation saved! Your table is #" + result.table_number);
       setError("");
       return true;
-    } catch (err) {
+    } catch {
       setError("Cannot reach the server");
       return false;
     }

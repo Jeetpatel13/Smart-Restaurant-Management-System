@@ -29,7 +29,7 @@ function Signin() {
 
       data.setUser(result.user);
       navigate("/");
-    } catch (err) {
+    } catch {
       setError("Cannot reach the server");
     }
   }
