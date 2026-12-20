@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { AppContext } from "../AppProvider";
 
 function Menu() {
@@ -7,16 +7,26 @@ function Menu() {
   const [category, setCategory] = useState("All");
   const [dietary, setDietary] = useState("All");
   const [maxPrice, setMaxPrice] = useState("All");
+  const [toast, setToast] = useState("");
 
   const filtered = data.menu.filter(
     (e) =>
       e.name.toLowerCase().includes(search.toLowerCase()) &&
       (category == "All" || e.category == category) &&
-      (dietary == "All" || (e.dietary || "").includes(dietary)) &&
+      (dietary == "All" ||
+        (e.dietary || "").toLowerCase().includes(dietary.toLowerCase())) &&
       (maxPrice == "All" || e.price <= Number(maxPrice)),
   );
 
+  // hide the message after 2 seconds
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(""), 2000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
   function addToCart(item) {
+    setToast(item.name + " added to cart");
     const found = data.cart.find((c) => c.id === item.id);
 
     if (found) {
@@ -31,29 +41,23 @@ function Menu() {
   }
 
   return (
-    <div className="menu_page">
+    <div className="menu_page container">
       <h1>Menu</h1>
-      <p className="error_message">{data.menuError}</p>
+      {data.menuError && <p className="alert alert-danger">{data.menuError}</p>}
       <input
+        className="form-control"
         placeholder="Search..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
-      <select value={category} onChange={(e) => setCategory(e.target.value)}>
-        <option>All</option>
-        <option>Starters</option>
-        <option>Main</option>
-        <option>Desserts</option>
-        <option>Drinks</option>
-      </select>
       <select
         className="form-select"
         value={dietary}
         onChange={(e) => setDietary(e.target.value)}
       >
         <option value="All">Any diet</option>
-        <option>vegetarian</option>
-        <option>vegan</option>
+        <option>Vegetarian</option>
+        <option>Vegan</option>
         <option>Gluten-Free</option>
       </select>
       <select
@@ -67,19 +71,41 @@ function Menu() {
         <option value="20">$20 or less</option>
       </select>
 
+      <div className="chips">
+        {["All", "Starters", "Main", "Desserts", "Drinks"].map((c) => (
+          <button
+            key={c}
+            className={category === c ? "chip active" : "chip"}
+            onClick={() => setCategory(c)}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+
+      {filtered.length === 0 && <p>No dishes match these filters.</p>}
+      {toast && (
+        <div className="toast-note" role="status">
+          {toast}
+        </div>
+      )}
+
       <div className="menu-grid">
         {filtered.map((item) => (
-          <div key={item.id} className="menu-card">
-            <img src={item.image} alt={item.name} />
+          <div key={item.id} className="menu-card card">
+            <img className="card-img-top" src={item.image} alt={item.name} />
 
             <h3>{item.name}</h3>
-            <p>
-              {item.category} - ${item.price.toFixed(2)}
-            </p>
+            <p className="price">${item.price.toFixed(2)}</p>
             <p className="menu-detail">{item.description}</p>
             <p className="menu-detail">Ingredients : {item.ingredients}</p>
             {item.available ? (
-              <button onClick={() => addToCart(item)}>Add to Cart</button>
+              <button
+                className="btn btn-primary"
+                onClick={() => addToCart(item)}
+              >
+                Add to Cart
+              </button>
             ) : (
               <p>Not available</p>
             )}
