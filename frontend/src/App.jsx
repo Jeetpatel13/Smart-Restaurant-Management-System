@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import AppProvider from "./AppProvider";
 import ChatBot from "./components/ChatBot";
+import Footer from "./components/Footer";
 import Nav from "./components/Nav";
 import Admin from "./pages/Admin";
 import Cart from "./pages/Cart";
@@ -12,7 +13,6 @@ import Reservation from "./pages/Reservation";
 import Signin from "./pages/Signin";
 import Signup from "./pages/Signup";
 import ProtectedRoute from "./ProtectedRoute";
-
 function App() {
   return (
     <AppProvider>
@@ -57,6 +57,7 @@ function App() {
             }
           />
         </Routes>
+        <Footer />
         <ChatBot />
       </BrowserRouter>
     </AppProvider>
