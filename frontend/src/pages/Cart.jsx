@@ -96,7 +96,7 @@ function Cart() {
 
       <div>
         {data.cart.map((item, index) => (
-          <div key={index} className="cart-item card flex-row">
+          <div key={item.id} className="cart-item card flex-row">
             <img src={item.image} alt={item.name} />
             <p>
               {item.category} - {item.name} - ${item.price.toFixed(2)} x{" "}

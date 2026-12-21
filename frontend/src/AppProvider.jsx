@@ -19,8 +19,6 @@ function AppProvider({ children }) {
     localStorage.setItem("cart", JSON.stringify(cart));
   }, [cart]);
 
-  const [order, setOrder] = useState([]);
-  const [reservations, setReservations] = useState([]);
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -84,10 +82,6 @@ function AppProvider({ children }) {
         menuError,
         cart,
         setCart,
-        order,
-        setOrder,
-        reservations,
-        setReservations,
         user,
         setUser,
         loading,
