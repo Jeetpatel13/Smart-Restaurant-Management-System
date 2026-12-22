@@ -93,8 +93,6 @@ DB_PASSWORD=your_mysql_password
 DB_NAME=restaurant_db
 SESSION_SECRET=any_long_random_text
 PORT=3000
-CLIENT_URL=http://localhost:5173
-NODE_ENV=development
 ```
 
 Then install and start the server:
@@ -117,7 +115,7 @@ npm install
 npm run dev
 ```
 
-The app runs on <http://localhost:5173>. To use a different API address, copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_URL`.
+The app runs on <http://localhost:5173>. To use a different API address, copy `frontend/.env.example` to `frontend/.env`.
 
 ### Admin Account
 
@@ -211,4 +209,4 @@ UPDATE users SET role = 'admin' WHERE email = 'your_email@example.com';
 ## Author
 
 **Jeet Patel** – Software Development student, Bow Valley College
-[Portfolio](https://pateljeet.com) · [GitHub](https://github.com/Jeetpatel13)
+[Portfolio](https://pateljeet.com)
