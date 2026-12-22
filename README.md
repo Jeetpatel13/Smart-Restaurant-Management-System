@@ -2,7 +2,7 @@
 
 A full-stack restaurant web app where customers can browse the menu, order food, book tables and plan events, and an admin manages everything from a dashboard. Built for **SODV2201 – Web Programming** at Bow Valley College.
 
-![Home page](docs/screenshots/Homepage-1.png)
+![Home page](docs/screenshots/HomePage-1.jpeg)
 
 ## Highlights
 
@@ -16,15 +16,15 @@ A full-stack restaurant web app where customers can browse the menu, order food,
 
 | Menu | Cart |
 | --- | --- |
-| ![Menu](docs/screenshots/Menu.png) | ![Cart](docs/screenshots/Cart.png) |
+| ![Menu](docs/screenshots/Menu.jpeg) | ![Cart](docs/screenshots/Cart.jpeg) |
 
 | Sign up | Admin dashboard |
 | --- | --- |
-| ![Sign up](docs/screenshots/Signup.png) | ![Admin dashboard](docs/screenshots/Admin.png) |
+| ![Sign up](docs/screenshots/SignUp.jpeg) | ![Admin dashboard](docs/screenshots/Admin.jpeg) |
 
 | Chatbot |
 | --- |
-| ![Chatbot](docs/screenshots/HomePage-2.png) |
+| ![Chatbot](docs/screenshots/HomePage-2.jpeg) |
 
 ## Features
 
