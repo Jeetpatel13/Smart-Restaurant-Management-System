@@ -2,7 +2,9 @@ import bcrypt from "bcrypt";
 import cors from "cors";
 import dotenv from "dotenv";
 import express from "express";
+import rateLimit from "express-rate-limit";
 import session from "express-session";
+import helmet from "helmet";
 import pool, { sessionStore } from "./config/db.js";
 import eventRouter from "./routes/event.js";
 import menuRouter from "./routes/menu.js";
@@ -14,7 +16,7 @@ const PORT = process.env.PORT || 3000;
 
 const app = express();
 // app.use(cors());
-
+app.use(helmet());
 app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 app.use(express.json());
 
@@ -78,6 +80,12 @@ app.post("/api/signup", async (req, res) => {
         .json({ message: "name, email and password are required" });
     }
 
+    if (password.length < 8) {
+      return res
+        .status(400)
+        .json({ message: "Password must be at least 8 characters" });
+    }
+
     const [existing] = await pool.execute(
       "SELECT id FROM users WHERE email = ?",
       [email],
@@ -109,7 +117,15 @@ app.post("/api/signup", async (req, res) => {
   }
 });
 
-app.post("/api/signin", async (req, res) => {
+const signinLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 8,
+  message: {
+    message: "Too many attempts, please try again later",
+  },
+});
+
+app.post("/api/signin", signinLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
 
